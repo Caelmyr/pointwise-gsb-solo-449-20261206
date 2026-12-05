@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saddle Traverse</title><link rel="stylesheet" href="./style.css"><script type="module" src="./src/app.mjs"></script>
+</head>
+<body><main>
+<header><h1>Saddle Traverse</h1><p>Mark a survey line and check the grade across each triangle.</p></header>
+<section class="map-card"><div class="line"><h2>Survey map</h2><label>Survey <select id="survey"></select></label></div>
+<svg id="map" viewBox="0 0 440 244" role="img" aria-label="Elevation map. Use the coordinate fields to place route marks."></svg>
+<div class="line"><button id="flip-west">Flip west diagonal</button><button id="flip-east">Flip east diagonal</button></div><p id="points" class="marks"></p></section>
+<section><h2>Route and limits</h2><div class="fields"><label>Mark X <input id="x" type="number" min="0" max="2" step=".05" value="0"></label><label>Mark Y <input id="y" type="number" min="0" max="1" step=".05" value="0.5"></label><button id="mark">Add mark</button><button id="undo">Undo mark</button></div>
+<div class="fields"><label>Minimum elevation <input id="floor" type="number" step="any" value="3"></label><label>Maximum absolute grade <input id="peak" type="number" step="any" min="0" value="8.5"></label></div>
+<p id="outcome" class="outcome" role="status"></p><dl id="summary"></dl><svg id="profile" viewBox="0 0 440 140" role="img" aria-label="Longitudinal section by horizontal distance"></svg>
+<div class="table"><table><caption>Actual profile segments</caption><thead><tr><th>Face</th><th>From</th><th>To</th><th>Start Z</th><th>End Z</th><th>Grade</th></tr></thead><tbody id="segments"></tbody></table></div></section>
+<section><h2>Survey originals</h2><div class="line"><button id="png">Download terrain PNG</button><button id="csv">Download profile CSV</button><button id="save">Save survey</button></div><label>Open saved survey <input id="open" type="file" accept=".json"></label>
+<div class="fields"><label>Read terrain PNG <input id="check-png" type="file" accept=".png"></label><label>Read profile CSV <input id="check-csv" type="file" accept=".csv"></label></div><p id="audit" role="status"></p></section>
+</main></body></html>
