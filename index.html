@@ -1,18 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saddle Traverse</title><link rel="stylesheet" href="./style.css"><script type="module" src="./src/app.mjs"></script>
+<title>Saddle Traverse · 六站地形卡测道签案台</title><link rel="stylesheet" href="./style.css"><script type="module" src="./src/app.mjs"></script>
 </head>
 <body><main>
-<header><h1>Saddle Traverse</h1><p>Mark a survey line and check the grade across each triangle.</p></header>
-<section class="map-card"><div class="line"><h2>Survey map</h2><label>Survey <select id="survey"></select></label></div>
-<svg id="map" viewBox="0 0 440 244" role="img" aria-label="Elevation map. Use the coordinate fields to place route marks."></svg>
-<div class="line"><button id="flip-west">Flip west diagonal</button><button id="flip-east">Flip east diagonal</button></div><p id="points" class="marks"></p></section>
-<section><h2>Route and limits</h2><div class="fields"><label>Mark X <input id="x" type="number" min="0" max="2" step=".05" value="0"></label><label>Mark Y <input id="y" type="number" min="0" max="1" step=".05" value="0.5"></label><button id="mark">Add mark</button><button id="undo">Undo mark</button></div>
-<div class="fields"><label>Minimum elevation <input id="floor" type="number" step="any" value="3"></label><label>Maximum absolute grade <input id="peak" type="number" step="any" min="0" value="8.5"></label></div>
+<header><h1>Saddle Traverse</h1><p>同事留在原工作台的六站 Saddle 地形卡：比较三个工程站完整路线、实放起点与工程站、在普通地图上实点终点，核验收件的 40×20 地形 PNG 与逐段 CSV，一致后签收归档；普通画线、翻斜边、保存入口照旧可用。</p></header>
+<section class="map-card"><div class="line"><h2>Survey map 地形地图</h2><label>Survey 地形卡 <select id="survey"></select></label></div>
+<svg id="map" viewBox="0 0 440 244" role="img" aria-label="Elevation map. Use the coordinate fields or clicks to place route marks."></svg>
+<div class="line"><button id="flip-west">Flip west diagonal · 翻西格斜边</button><button id="flip-east">Flip east diagonal · 翻东格斜边</button></div><p id="points" class="marks"></p><p class="marks legend">◆ 蓝色菱形＝公共格边 x=1 上的三个工程站 (1,.15)/(1,.50)/(1,.85)；■ 小方块＝固定起终点 (0,.5) 与 (2,.5)；黄圈＝已放路线点；蓝色虚线＝签选完整路线。</p></section>
+<section class="route-card"><h2>Route and limits 路线与临时上下限</h2><div class="fields"><label>Mark X <input id="x" type="number" min="0" max="2" step=".05" value="0"></label><label>Mark Y <input id="y" type="number" min="0" max="1" step=".05" value="0.5"></label><button id="mark">Add mark · 添加点</button><button id="undo">Undo mark · 撤销</button></div>
+<div class="fields"><label>Minimum elevation 最低高程下限 <input id="floor" type="number" step="any" value="3"></label><label>Maximum absolute grade 峰坡上限 <input id="peak" type="number" step="any" min="0" value="8.5"></label></div>
 <p id="outcome" class="outcome" role="status"></p><dl id="summary"></dl><svg id="profile" viewBox="0 0 440 140" role="img" aria-label="Longitudinal section by horizontal distance"></svg>
-<div class="table"><table><caption>Actual profile segments</caption><thead><tr><th>Face</th><th>From</th><th>To</th><th>Start Z</th><th>End Z</th><th>Grade</th></tr></thead><tbody id="segments"></tbody></table></div></section>
-<section><h2>Survey originals</h2><div class="line"><button id="png">Download terrain PNG</button><button id="csv">Download profile CSV</button><button id="save">Save survey</button></div><label>Open saved survey <input id="open" type="file" accept=".json"></label>
-<div class="fields"><label>Read terrain PNG <input id="check-png" type="file" accept=".png"></label><label>Read profile CSV <input id="check-csv" type="file" accept=".csv"></label></div><p id="audit" role="status"></p></section>
+<div class="table"><table><caption>Actual profile segments 实际连续断面分段（按真实斜边切割）</caption><thead><tr><th>Face</th><th>From</th><th>To</th><th>Start Z</th><th>End Z</th><th>Grade</th></tr></thead><tbody id="segments"></tbody></table></div></section>
+<section class="wide compare-card" id="compare-card"><h2>三条完整路线精确比较 · 选考虑并开一份</h2>
+<p class="intro">原 Saddle 卡的西、东格都是从西北角接到东南角：北排高程 9、4、5，南排 0、8、3。起终点固定 (0,.5) 与 (2,.5)，过公共格边只能用 (1,.15)、(1,.50)、(1,.85) 三个工程站；本次每单只走其中一条。下表按现有真实斜边与断面逐段计算，并随你临时填的上下限重判。</p>
+<div class="consider-bar"><button id="pick-short" class="consider-btn">按考虑开案① 少走一点 → 最短合法线</button><button id="pick-margin" class="consider-btn">按考虑开案② 给坡度留余量 → 峰坡最小合法线</button></div>
+<div class="table"><table id="route-table"><caption>三条候选完整路线：实长、峰坡、最低位置、两条合法路线取舍与未选路线的主要限值</caption><thead><tr><th>工程站</th><th>完整路线</th><th>实长</th><th>峰坡</th><th>最低高程 / 位置</th><th>下限余量</th><th>坡限余量</th><th>三角面</th><th>当前判定</th><th>开案</th></tr></thead><tbody id="route-rows"></tbody></table></div>
+<p id="tradeoff" class="tradeoff" role="status"></p>
+<div id="order-banner" class="order-banner" hidden><div class="order-head"><strong id="order-title"></strong><span id="order-state" class="badge"></span></div><p id="order-detail" class="marks"></p><p id="sign-ok" class="sign-ok" role="status" hidden></p><div class="line"><button id="sign" class="primary" disabled>签收并归档 · 交单</button><button id="cancel-order">放弃本案 · 回到普通画线</button><span id="sign-hint" class="sign-hint" role="status"></span></div></div>
+</section>
+<section class="wide originals-card"><h2>Survey originals 独立地形原件与同一单剖面</h2><div class="line"><button id="png">Download terrain PNG · 下载地形 PNG</button><button id="csv">Download profile CSV · 下载已走剖面 CSV</button><button id="save">Save survey · 保存工作台 JSON</button><label>Open saved survey · 重开保存档 <input id="open" type="file" accept=".json"></label></div>
+<div class="fields"><label>Read terrain PNG · 收件原 40×20 地形 PNG <input id="check-png" type="file" accept=".png,image/png"></label><label>Read profile CSV · 收件原逐段 CSV <input id="check-csv" type="file" accept=".csv,text/csv"></label></div>
+<p id="audit" role="status" class="audit-line"></p><div id="verdict" class="verdict" role="status"></div>
+<div class="audit-grid"><div class="audit-block"><h3>地形 PNG 逐点比对 <span id="png-status" class="badge">待补</span></h3><p id="png-detail" class="audit-detail">尚未选择收件 PNG；缺地形原件时核验保持待补。</p><canvas id="png-diff" width="40" height="20" class="png-diff" hidden></canvas><p id="png-coords" class="audit-detail coords"></p></div>
+<div class="audit-block"><h3>逐段 CSV 逐行比对 <span id="csv-status" class="badge">待补</span></h3><p id="csv-detail" class="audit-detail">尚未选择收件 CSV；缺剖面原件时核验保持待补。</p><div class="table diff-table"><table><thead><tr><th>位置</th><th>字段</th><th>本单期望</th><th>收件收到</th></tr></thead><tbody id="csv-diff-rows"></tbody></table></div></div></div>
+</section>
+<section class="wide archive-card"><h2>已签案卷 · 接到新一案后仍可找回</h2><div class="line"><button id="new-case">开新一案（回普通工作台）</button><button id="export-archive">导出全部案卷 JSON</button><label>导入案卷 JSON <input id="import-archive" type="file" accept=".json"></label></div>
+<div class="table"><table id="case-table"><caption>每条案卷独立留出：原 40×20 地形 PNG、同一单已走剖面 CSV、签选路线与当时上下限</caption><thead><tr><th>案号</th><th>签收时间</th><th>签选路线</th><th>考虑</th><th>实长</th><th>峰坡</th><th>最低位置</th><th>上下限</th><th>操作</th></tr></thead><tbody id="case-rows"></tbody></table></div><p id="archive-note" class="marks"></p></section>
 </main></body></html>

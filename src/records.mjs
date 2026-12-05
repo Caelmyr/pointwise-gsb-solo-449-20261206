@@ -12,7 +12,8 @@ export function terrainPixels(station) {
   return data;
 }
 
-const header='leg,face,x0,y0,x1,y1,station0,station1,z0,z1,signed_grade';
+export const profileHeader='leg,face,x0,y0,x1,y1,station0,station1,z0,z1,signed_grade';
+const header=profileHeader;
 export function profileCSV({segments}) {
   const rows=segments.map(s=>[s.leg,s.face ?? '',...s.first.map(number),...s.last.map(number),number(s.start),number(s.end),...([s.z0,s.z1,s.grade].map(x=>x===null?'':number(x)))].join(','));
   return [header,...rows].join('\n')+'\n';
